@@ -8,7 +8,7 @@ title: "Updating"
 
 # Updating
 
-OpenClaw is moving fast (pre “1.0”). Treat updates like shipping infra: update → run checks → restart (or use `openclaw update`, which restarts) → verify.
+OpenClaw is moving fast (pre "1.0"). Treat updates like shipping infra: update → run checks → restart (or use `openclaw update`, which restarts) → verify.
 
 ## Recommended: re-run the website installer (upgrade in place)
 
@@ -22,7 +22,7 @@ curl -fsSL https://openclaw.ai/install.sh | bash
 
 Notes:
 
-- Add `--no-onboard` if you don’t want the onboarding wizard to run again.
+- Add `--no-onboard` if you don't want the onboarding wizard to run again.
 - For **source installs**, use:
   ```bash
   curl -fsSL https://openclaw.ai/install.sh | bash -s -- --install-method git --no-onboard
@@ -79,7 +79,7 @@ openclaw health
 Notes:
 
 - If your Gateway runs as a service, `openclaw gateway restart` is preferred over killing PIDs.
-- If you’re pinned to a specific version, see “Rollback / pinning” below.
+- If you're pinned to a specific version, see "Rollback / pinning" below.
 
 ## Update (`openclaw update`)
 
@@ -97,7 +97,7 @@ It runs a safe-ish update flow:
 - Installs deps, builds, builds the Control UI, and runs `openclaw doctor`.
 - Restarts the gateway by default (use `--no-restart` to skip).
 
-If you installed via **npm/pnpm** (no git metadata), `openclaw update` will try to update via your package manager. If it can’t detect the install, use “Update (global install)” instead.
+If you installed via **npm/pnpm** (no git metadata), `openclaw update` will try to update via your package manager. If it can't detect the install, use "Update (global install)" instead.
 
 ## Update (Control UI / RPC)
 
@@ -139,14 +139,14 @@ Notes:
 
 ## Always Run: `openclaw doctor`
 
-Doctor is the “safe update” command. It’s intentionally boring: repair + migrate + warn.
+Doctor is the "safe update" command. It's intentionally boring: repair + migrate + warn.
 
-Note: if you’re on a **source install** (git checkout), `openclaw doctor` will offer to run `openclaw update` first.
+Note: if you're on a **source install** (git checkout), `openclaw doctor` will offer to run `openclaw update` first.
 
 Typical things it does:
 
 - Migrate deprecated config keys / legacy config file locations.
-- Audit DM policies and warn on risky “open” settings.
+- Audit DM policies and warn on risky "open" settings.
 - Check Gateway health and can offer to restart.
 - Detect and migrate older gateway services (launchd/systemd; legacy schtasks) to current OpenClaw services.
 - On Linux, ensure systemd user lingering (so the Gateway survives logout).
@@ -165,7 +165,7 @@ openclaw gateway --port 18789
 openclaw logs --follow
 ```
 
-If you’re supervised:
+If you're supervised:
 
 - macOS launchd (app-bundled LaunchAgent): `launchctl kickstart -k gui/$UID/bot.molt.gateway` (use `bot.molt.<profile>`; legacy `com.openclaw.*` still works)
 - Linux systemd user service: `systemctl --user restart openclaw-gateway[-<profile>].service`
@@ -199,7 +199,7 @@ openclaw gateway restart
 
 ### Pin (source) by date
 
-Pick a commit from a date (example: “state of main as of 2026-01-01”):
+Pick a commit from a date (example: "state of main as of 2026-01-01"):
 
 ```bash
 git fetch origin
@@ -221,7 +221,39 @@ git checkout main
 git pull
 ```
 
-## If you’re stuck
+### Restore from backup
+
+If you snapshotted your tailoring (see "Before you update") and need to restore:
+
+```bash
+# Stop the gateway
+openclaw gateway stop 2>/dev/null || pkill -f openclaw
+
+# Restore config and credentials
+cp ~/your-backup/openclaw.json ~/.openclaw/
+cp -r ~/your-backup/credentials ~/.openclaw/
+cp -r ~/your-backup/workspace ~/.openclaw/
+
+# Pin to the last working version (if needed)
+npm i -g openclaw@<last-working-version>
+# or for pnpm:
+# pnpm add -g openclaw@<last-working-version>
+
+# Run doctor and restart
+openclaw doctor
+openclaw gateway restart
+```
+
+Tip: before updating, you can create a timestamped backup with:
+
+```bash
+tar -czf ~/openclaw-backup-$(date +%Y%m%d).tar.gz \
+  ~/.openclaw/openclaw.json \
+  ~/.openclaw/credentials \
+  ~/.openclaw/workspace
+```
+
+## If you're stuck
 
 - Run `openclaw doctor` again and read the output carefully (it often tells you the fix).
 - Check: [Troubleshooting](/gateway/troubleshooting)
